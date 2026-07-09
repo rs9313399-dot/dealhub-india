@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -42,13 +43,13 @@ model NewsletterSubscriber {
 
 // Per-product price-drop alerts (from the bell icon on product cards)
 model PriceAlert {
-  id        String   @id @default(cuid())
-  email     String
-  productKey String   // `${categorySlug}:${productRank}` — stable across DB
-  targetPrice Int     // user-set threshold in INR
-  notified  Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  email       String
+  productKey  String // `${categorySlug}:${productRank}` — stable across DB
+  targetPrice Int // user-set threshold in INR
+  notified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@unique([email, productKey])
   @@index([productKey])
@@ -56,17 +57,17 @@ model PriceAlert {
 
 // Reader-submitted product suggestions ("submit a product for review")
 model ProductSubmission {
-  id        String   @id @default(cuid())
-  productName String
-  brand     String
-  category  String   // one of the 5 category slugs
-  price     Int      // approximate price in INR
-  url       String?  // link to the product page
+  id             String   @id @default(cuid())
+  productName    String
+  brand          String
+  category       String // one of the 5 category slugs
+  price          Int // approximate price in INR
+  url            String? // link to the product page
   submitterEmail String
   submitterName  String?
-  notes     String?
-  status    String   @default("pending") // pending | reviewed | accepted | rejected
-  createdAt DateTime @default(now())
+  notes          String?
+  status         String   @default("pending") // pending | reviewed | accepted | rejected
+  createdAt      DateTime @default(now())
 
   @@index([status])
 }
@@ -74,7 +75,7 @@ model ProductSubmission {
 // Reader comments on product reviews (server-side, with moderation)
 model Comment {
   id         String   @id @default(cuid())
-  productKey String   // `${categorySlug}:${rank}`
+  productKey String // `${categorySlug}:${rank}`
   author     String
   text       String
   isEditor   Boolean  @default(false)
@@ -86,4 +87,3 @@ model Comment {
   @@index([productKey])
   @@index([status])
 }
-
