@@ -87,13 +87,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){function s(){document.querySelectorAll('[fdprocessedid]').forEach(function(e){e.removeAttribute('fdprocessedid')});document.querySelectorAll('[style]').forEach(function(e){var s=e.getAttribute('style');if(s&&s.indexOf('darkreader')!==-1){e.setAttribute('style',s.replace(/--darkreader[^;]*;?/g,'').replace(/;\\s*;/g,';').replace(/^;|;$/g,''))}});['data-darkreader-inline-bg','data-darkreader-inline-color','data-darkreader-inline-bgimage','data-darkreader-inline-bgcolor','data-darkreader-inline-border-top','data-darkreader-inline-border-right','data-darkreader-inline-border-bottom','data-darkreader-inline-border-left'].forEach(function(a){document.querySelectorAll('['+a+']').forEach(function(e){e.removeAttribute(a)})})}s();setTimeout(s,0);var o=new MutationObserver(function(m){m.forEach(function(r){if(r.type==='attributes'&&(r.attributeName==='fdprocessedid'||(r.attributeName||'').indexOf('darkreader')!==-1)){s()}})});if(document.documentElement)o.observe(document.documentElement,{attributes:true,subtree:true})})();`,
-          }}
-        />
-      </head>
+      <head></head>
       <body
         className={`${fraunces.variable} ${sourceSans.variable} ${plexMono.variable} antialiased`}
         suppressHydrationWarning

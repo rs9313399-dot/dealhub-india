@@ -37,7 +37,7 @@ function CurrentView() {
 export default function Home() {
   return (
     <ThemeProvider>
-      <RouterProvider>
+      <RouterProvider disableHashInit={false}>
         <div className="min-h-screen flex flex-col" suppressHydrationWarning>
           <StickyMiniNav />
           <Header />

@@ -69,7 +69,7 @@ function toHash(route: Route): string {
   return `#/${route.slug}`;
 }
 
-export function RouterProvider({ children }: { children: React.ReactNode }) {
+export function RouterProvider({ children, disableHashInit = false }: { children: React.ReactNode; disableHashInit?: boolean }) {
   // Start with home to match SSR output; the mount effect syncs the real hash.
   const [route, setRoute] = useState<Route>({ name: "home" });
 
@@ -105,14 +105,14 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
       }
     };
     window.addEventListener("hashchange", onHash);
-    // Initialize hash if empty
-    if (!window.location.hash) {
+    // Initialize hash if empty (only if hash init is enabled - i.e., on homepage)
+    if (!disableHashInit && !window.location.hash) {
       window.history.replaceState(null, "", "#/home");
     }
     // On mount, sync state with the current hash (handles direct loads with #/route)
     applyHash();
     return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  }, [disableHashInit]);
 
   const navigate = useCallback((r: Route) => {
     const target = toHash(r);
@@ -190,4 +190,43 @@ export function useRouter() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useRouter must be inside RouterProvider");
   return ctx;
+}
+
+export function useSafeRouter() {
+  const ctx = useContext(Ctx);
+  
+  // Return actual router if available
+  if (ctx) return ctx;
+  
+  // Fallback: return a no-op router for components that need it
+  // (e.g., Header/StickyMiniNav when used outside RouterProvider)
+  return {
+    route: { name: "home" as const },
+    navigate: () => {
+      // no-op in direct routes
+    },
+  };
+}
+
+/**
+ * Wrapper to provide a safe router context to components that use useRouter
+ * when they're outside the main RouterProvider (e.g., on direct routes).
+ */
+export function SafeRouterProvider({ children }: { children: React.ReactNode }) {
+  const ctx = useContext(Ctx);
+  
+  // If already inside RouterProvider, don't wrap again
+  if (ctx) return children;
+  
+  // Provide a fallback router context
+  return (
+    <Ctx.Provider value={{
+      route: { name: "home" },
+      navigate: () => {
+        // no-op
+      },
+    }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
